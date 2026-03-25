@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta's Horror Hub</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+    text-align: center;
+}
+
+header {
+    background: #111;
+    padding: 25px;
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+a {
+    color: #ff4c4c;
+    text-decoration: none;
+}
+
+.container {
+    padding: 25px;
+}
+
+.card {
+    background: #1c1c1c;
+    margin: 15px auto;
+    padding: 20px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 450px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    background: #333;
+    transform: scale(1.03);
+}
+
+.hidden {
+    display: none;
+}
+
+button {
+    background: #ff4c4c;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    cursor: pointer;
+    margin-top: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #ff1a1a;
+}
+
+input, select {
+    padding: 10px;
+    width: 80%;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: none;
+}
+
+.stars {
+    color: gold;
+    font-size: 18px;
+}
+
+.score {
+    font-weight: bold;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎬 Meta's Horror Hub</header>
+
+<!-- INTRO -->
+<div id="intro" class="container">
+<h2>Welcome! I'm Meta</h2>
+<p>Follow me on Instagram: <a href="https://www.instagram.com/Cleveland.jr1" target="_blank">@Cleveland.jr1</a></p>
+<p>This hub lets you test your horror knowledge, read reviews, find where to watch movies, and rate them yourself!</p>
+<button onclick="startHub()">Enter Hub</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="container hidden">
+<h2>Choose an Option</h2>
+<div class="card" onclick="showPage('quiz')">🎯 Pop Quiz</div>
+<div class="card" onclick="showPage('reviews')">🎬 Reviews</div>
+<div class="card" onclick="showPage('watch')">📺 Where to Watch</div>
+<div class="card" onclick="showPage('rate')">⭐ Rate a Movie</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="container hidden">
+<h2>Horror Quiz</h2>
+<div id="quizCard" class="card">
+<p id="quizQuestion"></p>
+<input id="quizAnswer" placeholder="Your answer...">
+<br>
+<button onclick="submitAnswer()">Submit</button>
+<p id="quizFeedback"></p>
+<p class="score" id="quizScore"></p>
+</div>
+<button onclick="goHome()">⬅ Back</button>
+</div>
+
+<!-- REVIEWS -->
+<div id="reviews" class="container hidden">
+<h2>Movie Reviews</h2>
+<div class="card">
+<h3>The Conjuring</h3>
+<p class="stars">⭐⭐⭐⭐☆</p>
+<p>Strong atmosphere and intense scares make this a modern classic.</p>
+</div>
+<div class="card">
+<h3>Halloween</h3>
+<p class="stars">⭐⭐⭐⭐⭐</p>
+<p>A legendary slasher that defined the genre.</p>
+</div>
+<div class="card">
+<h3>It</h3>
+<p class="stars">⭐⭐⭐⭐☆</p>
+<p>Superb adaptation with terrifying Pennywise and excellent tension.</p>
+</div>
+<button onclick="goHome()">⬅ Back</button>
+</div>
+
+<!-- WHERE TO WATCH -->
+<div id="watch" class="container hidden">
+<h2>Find Where to Watch</h2>
+<input id="movieInput" placeholder="Enter movie name...">
+<br>
+<button onclick="findMovie()">Search</button>
+<p id="watchResult"></p>
+<button onclick="goHome()">⬅ Back</button>
+</div>
+
+<!-- RATE A MOVIE -->
+<div id="rate" class="container hidden">
+<h2>Rate a Movie</h2>
+<input id="rateMovieName" placeholder="Enter movie name...">
+<br>
+<label for="rateStars">Your Rating (1-5): </label>
+<select id="rateStars">
+    <option value="1">1 ⭐</option>
+    <option value="2">2 ⭐⭐</option>
+    <option value="3">3 ⭐⭐⭐</option>
+    <option value="4">4 ⭐⭐⭐⭐</option>
+    <option value="5">5 ⭐⭐⭐⭐⭐</option>
+</select>
+<br>
+<button onclick="submitRating()">Submit Rating</button>
+<p id="userRatingResult"></p>
+<p id="officialRatingResult"></p>
+<button onclick="goHome()">⬅ Back</button>
+</div>
+
+<script>
+// Navigation
+function startHub() {
+    document.getElementById("intro").classList.add("hidden");
+    document.getElementById("home").classList.remove("hidden");
+}
+
+function showPage(page) {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById(page).classList.remove("hidden");
+}
+
+function goHome() {
+    document.querySelectorAll(".container").forEach(div => div.classList.add("hidden"));
+    document.getElementById("home").classList.remove("hidden");
+}
+
+// Quiz Logic
+const quizQuestions = [
+    {q: "Who is the killer in Halloween?", a: ["michael", "michael myers"]},
+    {q: "What is the main supernatural entity in The Conjuring?", a: ["demon", "valak"]},
+    {q: "Which clown terrorizes kids in Stephen King's It?", a: ["pennywise"]}
+];
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+    if(currentQuestion < quizQuestions.length) {
+        document.getElementById("quizQuestion").innerText = quizQuestions[currentQuestion].q;
+        document.getElementById("quizAnswer").value = '';
+        document.getElementById("quizFeedback").innerText = '';
+        document.getElementById("quizScore").innerText = `Score: ${score}`;
+    } else {
+        document.getElementById("quizQuestion").innerText = "Quiz Complete!";
+        document.getElementById("quizAnswer").style.display = "none";
+        document.querySelector("#quiz button").style.display = "none";
+        document.getElementById("quizFeedback").innerText = `Final Score: ${score} / ${quizQuestions.length}`;
+        document.getElementById("quizScore").innerText = '';
+    }
+}
+
+function submitAnswer() {
+    let answer = document.getElementById("quizAnswer").value.toLowerCase();
+    if(quizQuestions[currentQuestion].a.some(a => answer.includes(a))) {
+        document.getElementById("quizFeedback").innerText = "Correct!";
+        score++;
+    } else {
+        document.getElementById("quizFeedback").innerText = "Wrong!";
+    }
+    currentQuestion++;
+    setTimeout(loadQuestion, 1000);
+}
+
+// Initialize first quiz
+document.addEventListener("DOMContentLoaded", () => { loadQuestion(); });
+
+// Where to Watch Logic
+function findMovie() {
+    let movie = document.getElementById("movieInput").value.toLowerCase();
+    let result = document.getElementById("watchResult");
+    const platforms = {
+        "conjuring": "Netflix & Amazon Prime",
+        "halloween": "Amazon Prime",
+        "it": "HBO Max"
+    };
+    result.innerText = platforms[movie] ? `Available on ${platforms[movie]}` : "Platform data not available.";
+}
+
+// Rate a Movie Logic
+const officialRatings = {
+    "conjuring": {imdb: "7.5/10", rt: "86%"},
+    "halloween": {imdb: "7.8/10", rt: "96%"},
+    "it": {imdb: "7.3/10", rt: "86%"}
+};
+
+function submitRating() {
+    const movie = document.getElementById("rateMovieName").value.toLowerCase();
+    const userRating = document.getElementById("rateStars").value;
+    const userResult = document.getElementById("userRatingResult");
+    const officialResult = document.getElementById("officialRatingResult");
+
+    if(movie === "") {
+        userResult.innerText = "Please enter a movie name.";
+        officialResult.innerText = "";
+        return;
+    }
+
+    localStorage.setItem(`rating_${movie}`, userRating);
+    userResult.innerText = `Your Rating for "${movie}": ${userRating} ⭐`;
+    
+    if(officialRatings[movie]) {
+        officialResult.innerText = `Official Ratings: IMDb - ${officialRatings[movie].imdb}, Rotten Tomatoes - ${officialRatings[movie].rt}`;
+    } else {
+        officialResult.innerText = "Official ratings not available.";
+    }
+}
+</script>
+
+</body>
+</html>
